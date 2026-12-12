@@ -1,0 +1,77 @@
+3. Recommended implementation roadmap
+This is the roadmap I would follow from your current position.
+SQLRAG development roadmap
+Based on the PDF architecture, adjusted to your current implementation.
+Instead of you writing SELECT ... FROM information_schema... for each database, SQLAlchemy's Inspector asks the database for its structure (tables, columns, keys)
+ and returns plain Python lists and dicts. The same code works for Postgres, MySQL, and SQLite. That's why this project can be "generic".
+1. Phase 1 – Complete the Source Layer
+   Next
+   - Fix schema/database resolution.
+   - Add table comments and view definitions.
+   - Implement view lineage.
+   - Add bulk metadata reflection.
+   - Add graceful handling of unsupported Inspector features.
+   - Add dialect detection.
+   - Add DDL file source support.
+2. Phase 2 – Schema Relationship Enrichment
+   - Implement inferred JOIN relationships.
+   - Distinguish declared and inferred foreign keys.
+   - Add abbreviation mining.
+   - Support an optional business glossary.
+   - Connect abbreviations to table and column metadata.
+3. Phase 3 – Hierarchical Chunking
+   - Create enrichment/chunker.py.
+   - Implement parent chunks for tables/views.
+   - Implement child chunks for individual columns.
+   - Include PK, FK, indexes and comments in chunks.
+   - Add metadata for exact lookup and graph expansion.
+   - Maintain the PDF's 200-token chunk budget.
+4. Phase 4 – Vector Storage and Indexing
+   - Create store/store.py.
+   - Integrate ChromaDB.
+   - Generate embeddings using Sentence Transformers.
+   - Create one collection per database connection.
+   - Implement store/indexer.py.
+   - Support content hashes, upserts and deletion of stale chunks.
+5. Phase 5 – Hybrid Retrieval
+   - Create store/retriever.py.
+   - Implement dense vector search.
+   - Implement BM25 keyword search.
+   - Combine results using Reciprocal Rank Fusion (RRF).
+   - Add optional cross-encoder reranking.
+   - Implement JOIN-neighbour expansion.
+   - Support multi-connection search.
+6. Phase 6 – End-to-End Ingestion Pipeline
+   - Create pipeline.py.
+   - Connect source discovery → enrichment → chunking → indexing.
+   - Support incremental refresh.
+   - Reuse the pipeline for CLI ingestion and MCP refresh.
+7. Phase 7 – MCP Server
+   - Create server.py.
+   - Implement search_schema.
+   - Implement describe_object.
+   - Implement get_join_path.
+   - Implement get_lineage.
+   - Implement validate_sql.
+   - Implement list_connections.
+   - Implement refresh_index.
+8. Phase 8 – Configuration and CLI
+   - Create config.py.
+   - Support multiple database connections.
+   - Support environment-variable credentials.
+   - Add sqlrag ingest, sqlrag serve and sqlrag eval.
+   - Add include/exclude schema patterns.
+9. Phase 9 – Evaluation and Testing
+   - Create golden natural-language questions.
+   - Test expected table retrieval.
+   - Test JOIN-path accuracy.
+   - Measure Recall@k and MRR.
+   - Test SQL validation.
+   - Test generated-query execution against reference queries.
+10. Phase 10 – Packaging and Release
+    - README and architecture documentation.
+    - PyPI packaging.
+    - Optional Docker image.
+    - Driver-specific dependencies.
+    - Security and read-only access checks.
+    - Test PostgreSQL, MySQL, SQLite and other supported engines.
